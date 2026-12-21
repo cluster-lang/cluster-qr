@@ -1,5 +1,7 @@
 # `cluster-qr` — Pure-Cluster QR Code & Barcode Generator
 
+> **Status:** This project is under active development — new features will be continuously added over time, and it is **ready for testing and real-world use**.
+
 Standalone, zero-dependency, pure-Cluster CLI tool that generates **QR Codes (ISO/IEC 18004, Versions 1–40)**, **DataMatrix (ECC 200)**, **Code 128**, **Code 39**, **EAN-13**, and **UPC-A** barcodes directly into **`.svg`**, **`.png`** (1-bit Deflate), **`.webp`** (Color-Indexed lossless VP8L), **`.pdf`** (infinite-DPI vector PDFs & printable A4/Letter sticker sheets), and **terminal UTF-8 half-block previews**, with **center logo overlay**, **designer styles/gradients/frames**, **built-in `--verify`/`--decode`**, **`--stdin` streaming**, **payload presets**, and **batch CSV** modes.
 
 > **Platform Support:** Prebuilt binaries are included for **Linux (Debian 12/13, x86_64)** (`bin/cluster-qr`) and **Windows x86_64** (`bin/cluster-qr.exe`). macOS builds can be produced via GitHub Actions. Project is in active development.
