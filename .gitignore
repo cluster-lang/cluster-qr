@@ -1,0 +1,5 @@
+/tmp/
+out/
+*.o
+*.ll
+*.log

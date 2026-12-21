@@ -1,0 +1,7 @@
+text,filename,type,ec
+"https://github.com/cluster-lang/doc-to-pdf",cluster_pdf_repo,qr,H
+"https://github.com/cluster-lang/image-to-webp",image_webp_repo,qr,M
+"INV-2026-0001",invoice_001,code128,
+"590123412345",retail_ean13,ean13,
+"12345678901234567890",numeric_ticket,qr,L
+"HELLO WORLD 2026",alnum_badge,qr,Q
