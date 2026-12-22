@@ -95,17 +95,22 @@ fn generate_one(opt: QrOptions) -> GenResult:
                 elif str_ends_with_ci(opt.logo_path, ".webp"):
                     mime = "image/webp"
                 logo_uri = "data:" + mime + ";base64," + base64_encode(lraw)
-            svg := render_qr_svg_styled(qr, opt.margin, opt.scale, opt.fg, opt.bg, opt.style, opt.grad2, opt.frame, logo_uri)
-            bytes_written = str_len(svg)
-            if str_len(opt.out_path) > 0:
-                if !write_text_file(opt.out_path, svg):
-                    return GenResult(
-                        ok: false, error: "Failed to write file: " + opt.out_path,
-                        code_type: opt.code_type, format: fmt, out_path: opt.out_path,
-                        version: qr.version, modules: qr.size, mode: qr.mode, mask: qr.mask, bytes: 0, elapsed_ms: 0, verified: verified_ok, ascii_text: ""
-                    )
+            svg := render_qr_svg_styled_ex(qr, opt.margin, opt.scale, opt.fg, opt.bg, opt.style, opt.eye_style, opt.grad2, opt.frame, logo_uri)
+            if opt.data_uri:
+                uri := "data:image/svg+xml;base64," + base64_encode(svg)
+                bytes_written = str_len(uri)
+                ascii_out = uri
             else:
-                ascii_out = svg
+                bytes_written = str_len(svg)
+                if str_len(opt.out_path) > 0:
+                    if !write_text_file(opt.out_path, svg):
+                        return GenResult(
+                            ok: false, error: "Failed to write file: " + opt.out_path,
+                            code_type: opt.code_type, format: fmt, out_path: opt.out_path,
+                            version: qr.version, modules: qr.size, mode: qr.mode, mask: qr.mask, bytes: 0, elapsed_ms: 0, verified: verified_ok, ascii_text: ""
+                        )
+                else:
+                    ascii_out = svg
         elif fmt == "pdf":
             if str_len(opt.out_path) == 0:
                 return GenResult(
@@ -124,7 +129,7 @@ fn generate_one(opt: QrOptions) -> GenResult:
                     version: qr.version, modules: qr.size, mode: qr.mode, mask: qr.mask, bytes: 0, elapsed_ms: 0, verified: verified_ok, ascii_text: ""
                 )
         elif fmt == "png":
-            if str_len(opt.out_path) == 0:
+            if str_len(opt.out_path) == 0 and !opt.data_uri:
                 return GenResult(
                     ok: false, error: "Output path (-o file.png) is required for PNG format",
                     code_type: opt.code_type, format: fmt, out_path: "",
@@ -152,15 +157,22 @@ fn generate_one(opt: QrOptions) -> GenResult:
                 grid := rasterize_qr(qr, opt.margin, opt.scale)
                 bin_free(&png)
                 png = encode_png_grid(grid, fg_rgb, bg_rgb)
-            bytes_written = png.len
-            ok := bin_write_file(png, opt.out_path)
-            bin_free(&png)
-            if !ok:
-                return GenResult(
-                    ok: false, error: "Failed to write PNG: " + opt.out_path,
-                    code_type: opt.code_type, format: fmt, out_path: opt.out_path,
-                    version: qr.version, modules: qr.size, mode: qr.mode, mask: qr.mask, bytes: 0, elapsed_ms: 0, verified: verified_ok, ascii_text: ""
-                )
+            if opt.data_uri:
+                raw_png := str_from_parts(png.data, png.len)
+                uri := "data:image/png;base64," + base64_encode(raw_png)
+                bytes_written = str_len(uri)
+                ascii_out = uri
+                bin_free(&png)
+            else:
+                bytes_written = png.len
+                ok := bin_write_file(png, opt.out_path)
+                bin_free(&png)
+                if !ok:
+                    return GenResult(
+                        ok: false, error: "Failed to write PNG: " + opt.out_path,
+                        code_type: opt.code_type, format: fmt, out_path: opt.out_path,
+                        version: qr.version, modules: qr.size, mode: qr.mode, mask: qr.mask, bytes: 0, elapsed_ms: 0, verified: verified_ok, ascii_text: ""
+                    )
         elif fmt == "webp":
             if str_len(opt.out_path) == 0:
                 return GenResult(

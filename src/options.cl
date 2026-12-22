@@ -23,8 +23,10 @@ model QrOptions:
     bg: string
     rounded: bool
     style: string
+    eye_style: string
     grad2: string
     frame: string
+    data_uri: bool
     verify: bool
     decode_path: string
     use_stdin: bool
@@ -113,8 +115,10 @@ fn default_options() -> QrOptions:
         bg: "#ffffff",
         rounded: false,
         style: "classic",
+        eye_style: "square",
         grad2: "",
         frame: "",
+        data_uri: false,
         verify: false,
         decode_path: "",
         use_stdin: false,
@@ -222,6 +226,27 @@ fn parse_options() -> QrOptions:
                 return opt
             i += 1
             opt.text = preset_sms(sys_arg(i))
+        elif arg == "--geo":
+            if i + 1 >= argc:
+                opt.ok = false
+                opt.error = "Missing LAT,LON for --geo"
+                return opt
+            i += 1
+            opt.text = preset_geo(sys_arg(i))
+        elif arg == "--event":
+            if i + 1 >= argc:
+                opt.ok = false
+                opt.error = "Missing SUMMARY,START[,END[,LOC]] for --event"
+                return opt
+            i += 1
+            opt.text = preset_event(sys_arg(i))
+        elif arg == "--whatsapp":
+            if i + 1 >= argc:
+                opt.ok = false
+                opt.error = "Missing NUMBER[,MSG] for --whatsapp"
+                return opt
+            i += 1
+            opt.text = preset_whatsapp(sys_arg(i))
         elif arg == "--qr-version":
             if i + 1 >= argc:
                 opt.ok = false
@@ -275,6 +300,15 @@ fn parse_options() -> QrOptions:
                 return opt
             i += 1
             opt.style = str_lower_ascii(sys_arg(i))
+        elif arg == "--eye-style":
+            if i + 1 >= argc:
+                opt.ok = false
+                opt.error = "Missing value for --eye-style (square, rounded, circle)"
+                return opt
+            i += 1
+            opt.eye_style = str_lower_ascii(sys_arg(i))
+        elif arg == "--data-uri":
+            opt.data_uri = true
         elif arg == "--gradient":
             if i + 1 >= argc:
                 opt.ok = false

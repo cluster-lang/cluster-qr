@@ -63,6 +63,13 @@ printf "SKU-101\nSKU-102\n" | ./bin/cluster-qr --stdin --out-dir qrs/ --format w
 ./bin/cluster-qr --batch examples/batch_items.csv --out-dir out/ --format svg --json
 ```
 
+### New Upgrades (Static-RT, Finder Eye Styles, Presets, Data-URI, Adaptive Decode)
+- **Zero-dependency Linux binary:** Built with `--static-rt` (no `libcluster_rt.so` needed)
+- **Finder eye styles (SVG):** `--eye-style square|rounded|circle`
+- **Data URI output:** `--data-uri` emits `data:image/svg+xml;base64,...` or `data:image/png;base64,...`
+- **Extra presets:** `--geo <LAT,LON>`, `--event <TITLE,START[,END,LOC]>`, `--whatsapp <NUM[,MSG]>`
+- **Adaptive `--decode`:** Automatically computes luminance threshold so colored/low-contrast PNGs decode reliably
+
 ### Interactive Wizard
 Run with no arguments:
 ```bash

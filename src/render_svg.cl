@@ -39,7 +39,20 @@ fn is_finder_cell(sz: int, r: int, c: int) -> bool:
     if r >= sz - 7 and c < 7: return true
     return false
 
+fn svg_emit_finder_eye(&sb: StrBuf, fx: int, fy: int, eye_style: string, fill_ref: string):
+    if eye_style == "circle":
+        cx := float(fx) + 3.5
+        cy := float(fy) + 3.5
+        strbuf_push(&sb, "    <circle cx=\"" + str(cx) + "\" cy=\"" + str(cy) + "\" r=\"3.0\" fill=\"none\" stroke=\"" + fill_ref + "\" stroke-width=\"1.0\"/>\n")
+        strbuf_push(&sb, "    <circle cx=\"" + str(cx) + "\" cy=\"" + str(cy) + "\" r=\"1.5\" fill=\"" + fill_ref + "\"/>\n")
+    elif eye_style == "rounded":
+        strbuf_push(&sb, "    <rect x=\"" + str(float(fx) + 0.5) + "\" y=\"" + str(float(fy) + 0.5) + "\" width=\"6\" height=\"6\" rx=\"1.5\" fill=\"none\" stroke=\"" + fill_ref + "\" stroke-width=\"1.0\"/>\n")
+        strbuf_push(&sb, "    <rect x=\"" + str(fx + 2) + "\" y=\"" + str(fy + 2) + "\" width=\"3\" height=\"3\" rx=\"0.8\" fill=\"" + fill_ref + "\"/>\n")
+
 fn render_qr_svg_styled(qr: QrCode, margin: int, scale: int, fg: string, bg: string, style: string, grad2: string, frame: string, logo_uri: string) -> string:
+    return render_qr_svg_styled_ex(qr, margin, scale, fg, bg, style, "square", grad2, frame, logo_uri)
+
+fn render_qr_svg_styled_ex(qr: QrCode, margin: int, scale: int, fg: string, bg: string, style: string, eye_style: string, grad2: string, frame: string, logo_uri: string) -> string:
     total_mods := qr.size + margin * 2
     has_frame := str_len(frame) > 0
     vb_w := total_mods
@@ -48,7 +61,8 @@ fn render_qr_svg_styled(qr: QrCode, margin: int, scale: int, fg: string, bg: str
     px_h := vb_h * scale
     use_grad := str_len(grad2) > 0
     fill_ref := if use_grad: "url(#qrgrad)" else: fg
-    is_classic := (style == "classic" or style == "")
+    custom_eye := (eye_style == "rounded" or eye_style == "circle")
+    is_classic := ((style == "classic" or style == "") and !custom_eye)
 
     mut sb := strbuf_new(512)
     strbuf_push(&sb, "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 ")
@@ -102,11 +116,18 @@ fn render_qr_svg_styled(qr: QrCode, margin: int, scale: int, fg: string, bg: str
         strbuf_push(&sb, "  <g fill=\"")
         strbuf_push(&sb, fill_ref)
         strbuf_push(&sb, "\">\n")
+        if custom_eye:
+            svg_emit_finder_eye(&sb, margin, margin, eye_style, fill_ref)
+            svg_emit_finder_eye(&sb, margin + qr.size - 7, margin, eye_style, fill_ref)
+            svg_emit_finder_eye(&sb, margin, margin + qr.size - 7, eye_style, fill_ref)
         mut r := 0
         while r < qr.size:
             mut c := 0
             while c < qr.size:
                 if qr.modules[r * qr.size + c] == 1:
+                    if custom_eye and is_finder_cell(qr.size, r, c):
+                        c += 1
+                        continue
                     mx := c + margin
                     my := r + margin
                     if style == "dots" and !is_finder_cell(qr.size, r, c):
@@ -123,12 +144,18 @@ fn render_qr_svg_styled(qr: QrCode, margin: int, scale: int, fg: string, bg: str
                         strbuf_push(&sb, str(float(mx) + 0.95) + "," + str(cy) + " ")
                         strbuf_push(&sb, str(cx) + "," + str(float(my) + 0.95) + " ")
                         strbuf_push(&sb, str(float(mx) + 0.05) + "," + str(cy) + "\"/>\n")
-                    else:
+                    elif style == "rounded":
                         strbuf_push(&sb, "    <rect x=\"")
                         strbuf_push(&sb, str(mx))
                         strbuf_push(&sb, "\" y=\"")
                         strbuf_push(&sb, str(my))
                         strbuf_push(&sb, "\" width=\"0.92\" height=\"0.92\" rx=\"0.28\"/>\n")
+                    else:
+                        strbuf_push(&sb, "    <rect x=\"")
+                        strbuf_push(&sb, str(mx))
+                        strbuf_push(&sb, "\" y=\"")
+                        strbuf_push(&sb, str(my))
+                        strbuf_push(&sb, "\" width=\"1\" height=\"1\"/>\n")
                 c += 1
             r += 1
         strbuf_push(&sb, "  </g>\n")

@@ -98,3 +98,39 @@ fn preset_sms(spec: string) -> string:
     num := if len(parts) >= 1: parts[0] else: ""
     msg := if len(parts) >= 2: parts[1] else: ""
     return "smsto:" + num + ":" + msg
+
+fn preset_geo(spec: string) -> string:
+    parts := split_preset_fields(spec)
+    lat := if len(parts) >= 1: parts[0] else: "0"
+    lon := if len(parts) >= 2: parts[1] else: "0"
+    return "geo:" + lat + "," + lon
+
+fn preset_event(spec: string) -> string:
+    parts := split_preset_fields(spec)
+    summary := if len(parts) >= 1: parts[0] else: ""
+    dtstart := if len(parts) >= 2: parts[1] else: ""
+    dtend := if len(parts) >= 3: parts[2] else: ""
+    loc := if len(parts) >= 4: parts[3] else: ""
+    mut v := "BEGIN:VEVENT\nSUMMARY:" + summary + "\n"
+    if str_len(dtstart) > 0:
+        v = v + "DTSTART:" + dtstart + "\n"
+    if str_len(dtend) > 0:
+        v = v + "DTEND:" + dtend + "\n"
+    if str_len(loc) > 0:
+        v = v + "LOCATION:" + loc + "\n"
+    return v + "END:VEVENT"
+
+fn preset_whatsapp(spec: string) -> string:
+    parts := split_preset_fields(spec)
+    raw_num := if len(parts) >= 1: parts[0] else: ""
+    mut clean := ""
+    mut i := 0
+    while i < str_len(raw_num):
+        c := str_byte(raw_num, i)
+        if c >= 48 and c <= 57:
+            clean = clean + substring(raw_num, i, 1)
+        i += 1
+    mut u := "https://wa.me/" + clean
+    if len(parts) >= 2 and str_len(parts[1]) > 0:
+        u = u + "?text=" + url_encode_simple(parts[1])
+    return u

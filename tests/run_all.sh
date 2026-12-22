@@ -126,4 +126,23 @@ test -f "$TMP/stdin_out/item_3.webp"
 "$BIN" "DM-2026-TEST" -t datamatrix -o "$TMP/dm.webp" --json | grep -q '"ok":true'
 "$BIN" "DM-2026-TEST" -t datamatrix -o "$TMP/dm.pdf" --json | grep -q '"ok":true'
 
+echo "[10/10] --eye-style, --geo/--event/--whatsapp, --data-uri, adaptive --decode & --static-rt..."
+if ldd "$BIN" | grep -q "libcluster_rt"; then
+  echo "FAIL: expected --static-rt binary without libcluster_rt.so"
+  exit 1
+fi
+"$BIN" "https://cluster-lang.org/eye" --style dots --eye-style circle -o "$TMP/eye_circle.svg" --json | grep -q '"ok":true'
+grep -q "<circle " "$TMP/eye_circle.svg"
+"$BIN" "https://cluster-lang.org/eye" --style rounded --eye-style rounded -o "$TMP/eye_round.svg" --json | grep -q '"ok":true'
+"$BIN" --geo "28.6139,77.2090" -o "$TMP/geo.png" -q
+test "$("$BIN" --decode "$TMP/geo.png")" = "geo:28.6139,77.2090"
+"$BIN" --event "Launch,20261225T100000Z,20261225T120000Z,HQ" -o "$TMP/ev.png" -q
+"$BIN" --decode "$TMP/ev.png" | grep -q "BEGIN:VEVENT"
+"$BIN" --whatsapp "+91 98765-43210,Hello" -o "$TMP/wa.png" -q
+"$BIN" --decode "$TMP/wa.png" | grep -q "https://wa.me/919876543210?text=Hello"
+"$BIN" "https://cluster-lang.org/uri" --format svg --data-uri | grep -q "^data:image/svg+xml;base64,"
+"$BIN" "https://cluster-lang.org/uri" --format png --data-uri | grep -q "^data:image/png;base64,"
+"$BIN" "COLORED-DECODE-OK" --fg "#f59e0b" --bg "#ffffff" -o "$TMP/colored.png" -q
+test "$("$BIN" --decode "$TMP/colored.png")" = "COLORED-DECODE-OK"
+
 echo "ALL CLUSTER-QR TESTS PASSED!"

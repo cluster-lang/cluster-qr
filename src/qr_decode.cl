@@ -280,7 +280,22 @@ fn decode_qr_png_file(path: string) -> QrDecodeResult:
     if !img.ok:
         return QrDecodeResult(ok: false, version: 0, ec: 0, mask: 0, mode: "", text: "", error: img.error)
 
-    // Find bounding box of dark pixels (luminance < 128)
+    // Compute adaptive luminance threshold across the image (supports colored/gradient QRs)
+    mut min_lum := 255
+    mut max_lum := 0
+    mut ly := 0
+    while ly < img.h:
+        mut lx := 0
+        while lx < img.w:
+            off := (ly * img.w + lx) * 4
+            lum := (img.rgba[off] * 299 + img.rgba[off + 1] * 587 + img.rgba[off + 2] * 114) / 1000
+            if lum < min_lum: min_lum = lum
+            if lum > max_lum: max_lum = lum
+            lx += 1
+        ly += 1
+    thresh := if max_lum > min_lum: (min_lum + max_lum) / 2 else: 128
+
+    // Find bounding box of dark pixels (luminance < thresh)
     mut min_x := img.w
     mut min_y := img.h
     mut max_x := -1
@@ -291,7 +306,7 @@ fn decode_qr_png_file(path: string) -> QrDecodeResult:
         while x < img.w:
             off := (y * img.w + x) * 4
             lum := (img.rgba[off] * 299 + img.rgba[off + 1] * 587 + img.rgba[off + 2] * 114) / 1000
-            if lum < 128:
+            if lum < thresh:
                 if x < min_x: min_x = x
                 if y < min_y: min_y = y
                 if x > max_x: max_x = x
@@ -309,7 +324,7 @@ fn decode_qr_png_file(path: string) -> QrDecodeResult:
     while fx <= max_x:
         off := (min_y * img.w + fx) * 4
         lum := (img.rgba[off] * 299 + img.rgba[off + 1] * 587 + img.rgba[off + 2] * 114) / 1000
-        if lum < 128:
+        if lum < thresh:
             finder_w += 1
         else:
             break
@@ -335,7 +350,7 @@ fn decode_qr_png_file(path: string) -> QrDecodeResult:
             px := min_x + ((c * qr_px_w * 2 + qr_px_w) / (sz * 2))
             off := (py * img.w + px) * 4
             lum := (img.rgba[off] * 299 + img.rgba[off + 1] * 587 + img.rgba[off + 2] * 114) / 1000
-            mods.push(if lum < 128: 1 else: 0)
+            mods.push(if lum < thresh: 1 else: 0)
             c += 1
         r += 1
 

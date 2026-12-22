@@ -32,8 +32,10 @@ fn print_help():
     println("  --fg <color>                    Foreground color (#RRGGBB or name, default: #000000)")
     println("  --bg <color>                    Background color (#RRGGBB, none, default: #ffffff)")
     println("  --style <classic|rounded|dots|diamond> QR module style")
+    println("  --eye-style <square|rounded|circle>    Finder eye style (SVG)")
     println("  --gradient <#HEX1,#HEX2>        Diagonal gradient fill (SVG/PNG/WebP)")
     println("  --frame <text>                  Add bottom CTA frame (e.g. \"SCAN ME\", SVG/PDF)")
+    println("  --data-uri                      Output data:image/...;base64 URI (SVG/PNG)")
     println("  --verify                        Self-verify encoded QR scannability")
     println("  --decode <file.png>             Decode a QR PNG image to text")
     println("  --stdin                         Stream payloads line-by-line from stdin")
@@ -45,6 +47,9 @@ fn print_help():
     println("  --vcard <NAME,PHONE[,MAIL,ORG]> vCard contact QR preset")
     println("  --email <TO[,SUBJ[,BODY]]>      Email QR preset")
     println("  --sms <NUMBER[,MSG]>            SMS QR preset")
+    println("  --geo <LAT,LON>                 Geo location QR preset")
+    println("  --event <TITLE,START[,END,LOC]> Calendar VEVENT QR preset")
+    println("  --whatsapp <NUMBER[,MSG]>       WhatsApp wa.me QR preset")
     println("  --ascii, --terminal             Print UTF-8 half-block preview to terminal")
     println("  --invert                        Invert terminal half-block polarity")
     println("  --no-label                      Omit text label under 1D SVG barcode")
@@ -143,11 +148,11 @@ fn main() -> int:
             println("Error: " + res.error)
         return 1
 
-    if res.format == "ascii" and str_len(res.out_path) == 0:
+    if opt.data_uri or (res.format == "ascii" and str_len(res.out_path) == 0):
         if opt.json_out:
             print_result_json(res)
         else:
-            print(res.ascii_text)
+            println(res.ascii_text)
         return 0
 
     if str_len(res.out_path) == 0 and res.format == "svg":
